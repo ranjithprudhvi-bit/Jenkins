@@ -1,0 +1,304 @@
+The DevOps team at xFusionCorp Industries is initiating the setup of CI/CD pipelines and has decided to utilize Jenkins as their server. Execute the task according to the provided requirements: 1. Install Jenkins on the jenkins server using the yum utility only, and start its service. If you face a timeout issue while starting the Jenkins service, refer to this. 2. Jenkin's admin user name should be theadmin, password should be Adm!n321, full name should be Mark and email should be mark@jenkins.stratos.xfusioncorp.com. Note: 1. To access the jenkins server, connect from the jump host using the root user with the password S3curePass. 2. After Jenkins server installation, click the Jenkins button on the top bar to access the Jenkins UI and follow on-screen instructions to create an admin user.
+
+Jenkins Installation & Admin Setup
+
+Project Nautilus – xFusionCorp Industries
+
+1️⃣ Task Understanding
+🔍 What is the task?
+
+You are required to:
+
+Install Jenkins on the jenkins server
+
+Use yum only for installation
+
+Start and enable the Jenkins service
+
+Access Jenkins UI and create an admin user with:
+
+Username: theadmin
+
+Password: Adm!n321
+
+Full Name: Mark
+
+Email: mark@jenkins.stratos.xfusioncorp.com
+
+🏢 Why is this required in a real-world enterprise?
+
+In enterprise environments:
+
+Jenkins is used to:
+
+Automate builds
+
+Run CI/CD pipelines
+
+Integrate with Git, Docker, Kubernetes, Ansible, etc.
+
+Manual deployments are error-prone
+
+Jenkins ensures:
+
+Faster releases
+
+Consistency
+
+Auditability
+
+Automation at scale
+
+Without Jenkins, DevOps pipelines cannot exist efficiently.
+
+🖥️ Which server does this apply to?
+Server	Reason
+jenkins server	Dedicated CI/CD tool host for builds, pipelines, and automation
+
+👉 Jenkins must not be installed on app or DB servers (security & performance best practice).
+
+2️⃣ Prerequisites & Assumptions
+🔐 Required Access
+
+Root access (mandatory)
+
+Access path:
+
+Your local system → Jump Server → Jenkins Server
+
+
+Credentials provided:
+
+User: root
+
+Password: S3curePass
+
+📦 Required Services & Packages
+
+Java (Jenkins dependency)
+
+yum repository access
+
+systemd enabled
+
+✅ Pre-Checks Before Starting
+cat /etc/redhat-release
+
+
+✔ Confirms OS is RHEL/CentOS compatible
+
+java -version
+
+
+✔ Jenkins requires Java (will install if missing)
+
+hostname
+
+
+✔ Ensure you are on jenkins server
+
+3️⃣ Exact Commands (Step-by-Step)
+🔹 Step 1: Connect to Jump Server
+ssh root@jump_host
+
+
+Explanation
+
+Secure SSH access
+
+Jump host is a security boundary
+
+🔹 Step 2: Connect to Jenkins Server
+ssh root@jenkins
+
+
+Why
+
+Direct access to the target CI/CD server
+
+Root is required for package installation
+
+🔹 Step 3: Install Java (Required Dependency)
+yum install -y java-11-openjdk
+
+
+Explanation
+
+Jenkins runs on JVM
+
+Java 11 is stable and enterprise-approved
+
+-y ensures non-interactive automation
+
+🔹 Step 4: Add Jenkins Yum Repository
+yum install -y wget
+
+wget -O /etc/yum.repos.d/jenkins.repo \
+https://pkg.jenkins.io/redhat-stable/jenkins.repo
+
+rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
+
+
+Why this approach?
+
+Official Jenkins repository
+
+Secure GPG verification
+
+Production-grade installation method
+
+🔹 Step 5: Install Jenkins Using yum
+yum install -y jenkins
+
+
+Explanation
+
+Uses yum only (task requirement)
+
+Installs:
+
+Jenkins binaries
+
+systemd service
+
+Default configs
+
+🔹 Step 6: Start & Enable Jenkins Service
+systemctl start jenkins
+
+systemctl enable jenkins
+
+
+Why
+
+start → immediate availability
+
+enable → auto-start on reboot
+
+⚠️ If Jenkins Startup Times Out
+systemctl daemon-reexec
+systemctl restart jenkins
+
+
+Reason
+
+systemd refresh fixes slow JVM startup issues (common in labs)
+
+4️⃣ Verification & Validation
+✅ Check Jenkins Service Status
+systemctl status jenkins
+
+
+Expected Output
+
+Active: active (running)
+
+✅ Verify Jenkins is Listening on Port 8080
+ss -lntp | grep 8080
+
+
+Expected
+
+LISTEN 0 50 :::8080
+
+✅ Get Initial Admin Password (UI Step)
+cat /var/lib/jenkins/secrets/initialAdminPassword
+
+
+Used only for first-time UI unlock.
+
+✅ UI Verification
+
+Click Jenkins button (top bar)
+
+Unlock Jenkins
+
+Install Suggested Plugins
+
+Create Admin User:
+
+Field	Value
+Username	theadmin
+Password	Adm!n321
+Full Name	Mark
+Email	mark@jenkins.stratos.xfusioncorp.com
+5️⃣ Errors & Troubleshooting
+❌ Jenkins Not Starting
+
+Error
+
+Job for jenkins.service failed
+
+
+Fix
+
+journalctl -u jenkins
+
+
+Usually caused by:
+
+Missing Java
+
+Low memory
+
+Slow startup
+
+❌ Port 8080 Not Accessible
+firewall-cmd --list-all
+
+
+Fix
+
+firewall-cmd --permanent --add-port=8080/tcp
+firewall-cmd --reload
+
+❌ Wrong Java Version
+alternatives --config java
+
+
+Select Java 11
+
+6️⃣ Security & Best Practices
+🔐 Security Considerations
+
+Dedicated Jenkins server ✔
+
+Admin user created immediately ✔
+
+Strong password ✔
+
+Uses official repositories ✔
+
+🧠 Why this approach is recommended
+
+Aligns with enterprise CI/CD standards
+
+Supports future:
+
+Git integration
+
+Jenkins agents
+
+Pipeline as Code
+
+🔄 Alternatives (Enterprise Scale)
+
+Jenkins + Docker agents
+
+Jenkins on Kubernetes
+
+GitHub Actions / GitLab CI (org-specific)
+
+7️⃣ Final Task Summary
+
+Installed Jenkins using yum
+
+Configured and started Jenkins service
+
+Created secure admin user
+
+Server: jenkins
+
+Result: Jenkins UI accessible & ready for CI/CD
+
+✅ Status: Successful
